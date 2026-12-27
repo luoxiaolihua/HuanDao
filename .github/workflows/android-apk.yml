@@ -40,8 +40,8 @@ jobs:
       - name: Extract source
         run: |
           mkdir project
-          unzip -q HuanDao-Android-v1.2.1-Source.zip -d project
-
+          unzip -q "HuanDao-Android-v1.2.1-Source(1).zip" -d project
+          
       - name: Build APK
         run: |
           gradle -p project --no-daemon :app:assembleDebug
