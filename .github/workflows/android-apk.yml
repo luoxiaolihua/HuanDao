@@ -13,6 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -39,6 +40,26 @@ jobs:
           mkdir project
           unzip -q "HuanDao-Android-v1.2.1-Source(1).zip" -d project
 
+      - name: Fix Java and Kotlin target
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("project/app/build.gradle.kts")
+          s = p.read_text()
+
+          old = "    buildFeatures { compose = true }"
+          new = """    compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              buildFeatures { compose = true }"""
+
+          assert old in s, "Could not find buildFeatures line"
+          p.write_text(s.replace(old, new, 1))
+          print("Java target successfully changed to 17")
+          PY
+
       - name: Build APK
         run: gradle -p project --no-daemon :app:assembleDebug
 
@@ -47,3 +68,4 @@ jobs:
         with:
           name: HuanDao-APK
           path: project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
